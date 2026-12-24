@@ -1,0 +1,24 @@
+name: Phase implementation
+description: Track one RaceSense phase and verify its acceptance gate
+title: "TEL-XXX — "
+body:
+  - type: input
+    id: phase
+    attributes:
+      label: Phase ID and milestone
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: Work and dependencies
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: Acceptance criteria and evidence
+      description: Record actual test results, dates, PR/commit links and limitations before marking Verified.
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: Blockers and next steps

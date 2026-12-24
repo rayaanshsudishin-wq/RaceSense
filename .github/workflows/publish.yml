@@ -1,0 +1,40 @@
+name: Publish approved dashboard
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: pages
+  cancel-in-progress: false
+jobs:
+  build:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: python3 tools/roadmap.py --release
+      - run: node --test tests/*.test.mjs
+      - run: node --check web-dashboard/app.mjs
+      - uses: actions/configure-pages@v5
+      - run: |
+          mkdir -p _site
+          cp web-dashboard/index.html web-dashboard/styles.css web-dashboard/app.mjs web-dashboard/data.mjs web-dashboard/config.json _site/
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: _site
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy approved files
+        id: deployment
+        uses: actions/deploy-pages@v4
